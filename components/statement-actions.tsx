@@ -104,15 +104,18 @@ export function StatementActions({
             aria-modal="true"
             aria-labelledby={`confirm-title-${statementId}`}
             onClick={(event) => event.stopPropagation()}>
-            <span className="action-confirm-icon" aria-hidden="true">
-              <Icon name="alert" size={20} />
-            </span>
-            <div>
-              <h3 id={`confirm-title-${statementId}`}>Hapus pernyataan?</h3>
-              <p>
-                <strong>{label}</strong> akan dihapus permanen beserta lampiran
-                dan riwayat persetujuannya. Tindakan ini tidak dapat dibatalkan.
-              </p>
+            <div className="action-confirm-header">
+              <span className="action-confirm-icon" aria-hidden="true">
+                <Icon name="alert" size={20} />
+              </span>
+              <div>
+                <h3 id={`confirm-title-${statementId}`}>Hapus pernyataan?</h3>
+                <p>
+                  <strong>{label}</strong> akan dihapus permanen beserta
+                  riwayat persetujuannya. Tindakan ini tidak dapat
+                  dibatalkan.
+                </p>
+              </div>
             </div>
             {error && (
               <p className="form-error" role="alert">
@@ -135,9 +138,9 @@ export function StatementActions({
                 {busy ? "Menghapus..." : "Hapus permanen"}
               </button>
             </div>
-                </div>
-              </div>
-            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

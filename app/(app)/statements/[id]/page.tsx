@@ -6,7 +6,6 @@ import { getStatementActionPermissions } from "@/lib/auth/statement-permissions"
 import { formatJakartaDate } from "@/lib/jakarta-time";
 import { BackToDashboard, PageHeading } from "@/components/statement-list";
 import { StatementActions } from "@/components/statement-actions";
-import { AttachmentManager } from "@/components/attachment-manager";
 import { DetailPrintButton } from "@/components/statement-detail-actions";
 import { Icon } from "@/components/icon";
 
@@ -207,8 +206,6 @@ export default async function StatementDetailPage({
             <p className="detail-empty">Menunggu persetujuan atasan...</p>
           )}
 
-          <h2>Lampiran pendukung</h2>
-          <AttachmentManager statementId={statement.id} readOnly />
 
           <div className="detail-actions">
             {permissions.canEdit && (
