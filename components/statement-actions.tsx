@@ -120,22 +120,21 @@ export function StatementActions({
               </p>
             )}
             <div className="action-confirm-footer">
-                    <div style={{ flex: '1 0 100%' }} />
-                    <button
-                      type="button"
-                      className="ghost-button"
-                      disabled={busy}
-                      onClick={() => setConfirming(false)}>
-                      Batal
-                    </button>
-                    <button
-                      type="button"
-                      className="danger-button"
-                      disabled={busy}
-                      onClick={() => void handleDelete()}>
-                      {busy ? "Menghapus..." : "Hapus permanen"}
-                    </button>
-                  </div>
+              <button
+                type="button"
+                className="ghost-button"
+                disabled={busy}
+                onClick={() => setConfirming(false)}>
+                Batal
+              </button>
+              <button
+                type="button"
+                className="danger-button"
+                disabled={busy}
+                onClick={() => void handleDelete()}>
+                {busy ? "Menghapus..." : "Hapus permanen"}
+              </button>
+            </div>
                 </div>
               </div>
             )}

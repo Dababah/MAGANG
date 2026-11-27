@@ -2824,8 +2824,9 @@ textarea:focus-visible {
 
 .action-confirm-footer .ghost-button,
 .action-confirm-footer .danger-button {
-  flex: 1;
-  max-width: 160px;
+  flex: 0 1 auto;
+  max-width: 190px;
+  white-space: nowrap;
 }
 
 .ghost-button,
