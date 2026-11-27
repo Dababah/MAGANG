@@ -84,3 +84,5 @@ PDF dari aplikasi harus ditinjau oleh pihak berwenang sebelum digunakan sebagai 
 | Login tidak berhasil               | Pastikan User dan Employee ada serta aktif, role tepat, NIPP cocok, dan password di-hash dengan format aplikasi. |
 | Pengajuan gagal                    | Pastikan BusinessArea pekerja aktif, relasi data sesuai, FormVersion aktif, dan alasan memenuhi validasi.        |
 | Unggah lampiran gagal di Vercel    | Pastikan Blob store privat tersedia dan `BLOB_READ_WRITE_TOKEN` sudah diatur pada scope deployment terkait.     |
+| Error `Unexpected end of JSON input` saat login | Biasanya response API berupa HTML (mis. `DATABASE_URL` tidak terpasang sehingga build gagal atau route tidak berjalan). Redeploy setelah memastikan `DATABASE_URL` tersedia di scope Vercel yang benar. |
+| Logo/aset beda dari lokal          | Pastikan file di `public/` dan `public/assets/` sudah ter-commit ke GitHub sebelum deploy. Vercel hanya menyajikan file yang ada di repository. |

@@ -8,7 +8,17 @@ const MAX_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 
 export async function POST(request: Request) {
-  const parsed = loginSchema.safeParse(await request.json().catch(() => null));
+  let parsed;
+  try {
+    const payload = await request.json();
+    parsed = loginSchema.safeParse(payload);
+  } catch (cause) {
+    console.error("Login request failed", cause);
+    return NextResponse.json(
+      { error: "Permintaan login tidak valid" },
+      { status: 400 },
+    );
+  }
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Data login tidak valid" },
@@ -16,10 +26,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = await prisma.user.findFirst({
-    where: { employee: { nipp: parsed.data.nipp } },
-    include: { employee: true },
-  });
+  let user;
+  try {
+    user = await prisma.user.findFirst({
+      where: { employee: { nipp: parsed.data.nipp } },
+      include: { employee: true },
+    });
+  } catch (cause) {
+    console.error("Login lookup failed", cause);
+    return NextResponse.json(
+      { error: "Layanan sedang tidak tersedia. Silakan coba lagi." },
+      { status: 503 },
+    );
+  }
   const now = new Date();
 
   if (!user || !user.aktif || !user.employee.aktif) {
