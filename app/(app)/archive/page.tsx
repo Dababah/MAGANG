@@ -46,6 +46,7 @@ export default async function ArchivePage({
         select: {
           namaLengkap: true,
           nipp: true,
+          atasanId: true,
           businessArea: { select: { nama: true } },
         },
       },
@@ -59,8 +60,8 @@ export default async function ArchivePage({
       <BackToDashboard />
       <PageHeading
         eyebrow="DOKUMEN SELESAI"
-        title="Arsip pernyataan"
-        description="Dokumen yang telah diverifikasi Admin TI atau ditolak."
+        title="Daftar Arsip"
+        description="Dokumen yang telah disetujui atau ditolak."
       />
       <section className="page-section">
         <form className="filter-bar" action="/archive">
@@ -89,6 +90,7 @@ export default async function ArchivePage({
         <StatementList
           statements={statements}
           emptyMessage="Arsip masih kosong."
+          actor={{ role: user.role, employeeId: user.employeeId }}
         />
       </section>
     </main>

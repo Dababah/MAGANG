@@ -131,7 +131,7 @@ async function main() {
 
   // Create or update FormVersion
   const formData = {
-    nomorDokumen: "TEST-SAMPLE-001",
+    nomorDokumen: "FR.SM/TI/018.004/10-2020",
     versi: "TEST-1",
     tanggalTerbit: new Date("2026-01-01T00:00:00.000Z"),
     teksKetentuan:

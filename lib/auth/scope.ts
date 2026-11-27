@@ -33,12 +33,7 @@ export function getStatementVisibilityScope(
   if (user.role === "ADMIN_TI") {
     return {
       status: {
-        in: [
-          "DISETUJUI_ATASAN",
-          "DISETUJUI_TI",
-          "MENUNGGU_TANDA_TANGAN",
-          "MENUNGGU_VERIFIKASI",
-        ],
+        in: ["DISETUJUI_ATASAN", "DISETUJUI_TI"],
       },
     };
   }
@@ -46,13 +41,7 @@ export function getStatementVisibilityScope(
   if (user.role === "SUPER_ADMIN") {
     return {
       status: {
-        in: [
-          "DIAJUKAN",
-          "DISETUJUI_ATASAN",
-          "DISETUJUI_TI",
-          "MENUNGGU_TANDA_TANGAN",
-          "MENUNGGU_VERIFIKASI",
-        ],
+        in: ["DIAJUKAN", "DISETUJUI_ATASAN", "DISETUJUI_TI"],
       },
     };
   }
@@ -106,19 +95,6 @@ export function getApprovalQueueScope(
   return { id: -1 };
 }
 
-export function getVerificationQueueScope(
-  user: UserSession,
-): Prisma.StatementWhereInput {
-  if (user.role !== "ADMIN_TI" && user.role !== "SUPER_ADMIN") {
-    return { id: -1 };
-  }
-
-  return {
-    status: "MENUNGGU_VERIFIKASI",
-    pekerjaId: { not: user.employeeId },
-    attachments: { some: { jenis: "DOKUMEN_TTD" } },
-  };
-}
 
 /**
  * Helper function to determine archive scope based on user role.

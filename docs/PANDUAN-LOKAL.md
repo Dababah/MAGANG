@@ -1,6 +1,6 @@
 # Menjalankan Portal secara Lokal
 
-Untuk menguji aplikasi tanpa akses data KAI, gunakan database lokal khusus `pernyataan_kai_local`. Satu command menyiapkan empat role, relasi atasan-bawahan, dan formulir contoh. Data memakai awalan `LOCAL-`/`Contoh Lokal`, bukan identitas KAI asli. Jangan pakai data contoh untuk kegiatan resmi.
+Untuk menguji aplikasi tanpa akses data KAI, gunakan database lokal khusus `pernyataan_kai_local`. Satu command menyiapkan empat role, relasi atasan-bawahan, dan formulir contoh. Data pegawai memakai awalan `LOCAL-`/`Contoh Lokal`; nomor formulir mengikuti revisi resmi `FR.SM/TI/018.004/10-2020`, tetapi isi formulir dan data lainnya tetap simulasi. Jangan pakai data contoh untuk kegiatan resmi.
 
 ## Setup Satu Kali
 

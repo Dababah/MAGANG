@@ -7,10 +7,14 @@ const BLOB_PREFIX = "blob:";
 const LOCAL_PREFIX = "local:";
 
 function getLocalStorageDirectory() {
-  const configuredDirectory = process.env.PRIVATE_UPLOAD_DIR ?? ".private/uploads";
-  return isAbsolute(configuredDirectory)
-    ? configuredDirectory
-    : resolve(process.cwd(), configuredDirectory);
+  const configuredDirectory =
+    process.env.PRIVATE_UPLOAD_DIR ?? ".private/uploads";
+  if (isAbsolute(configuredDirectory)) {
+    return configuredDirectory;
+  }
+  const cwd = process.cwd();
+  // turbopackIgnore: true
+  return resolve(cwd, configuredDirectory);
 }
 
 function getLocalStoragePath(key: string) {
@@ -43,10 +47,7 @@ export async function storePrivateAttachment(
     return `${BLOB_PREFIX}${blob.url}`;
   }
 
-  if (
-    process.env.NODE_ENV === "production" &&
-    process.env.VERCEL === "1"
-  ) {
+  if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1") {
     throw new Error(
       "BLOB_READ_WRITE_TOKEN must be configured for private attachment storage in production",
     );
@@ -69,9 +70,8 @@ export async function readPrivateAttachment(storageKey: string) {
   }
 
   if (storageKey.startsWith(LOCAL_PREFIX)) {
-    return readFile(
-      getLocalStoragePath(storageKey.slice(LOCAL_PREFIX.length)),
-    );
+    // turbopackIgnore: true
+    return readFile(getLocalStoragePath(storageKey.slice(LOCAL_PREFIX.length)));
   }
 
   throw new Error(

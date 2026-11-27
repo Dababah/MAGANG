@@ -1,0 +1,4 @@
+- Jawab dalam bahasa Indonesia dengan sangat singkat, padat, dan langsung ke inti.
+- Jangan menarasikan rencana atau menjelaskan ulang isi prompt pengguna.
+- Langsung eksekusi perubahan kode tanpa basa-basi pembuka maupun penutup.
+- Baca keseluruhan file target sekaligus (jangan membaca dicicil per 50 baris) jika ukurannya di bawah 500 baris.

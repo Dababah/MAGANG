@@ -2,6 +2,10 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { formatJakartaDate } from "@/lib/jakarta-time";
 import { StatementActions } from "@/components/statement-actions";
+import {
+  getStatementActionPermissions,
+  type StatementActor,
+} from "@/lib/auth/statement-permissions";
 
 type StatementRecord = Prisma.StatementGetPayload<{
   include: {
@@ -9,6 +13,7 @@ type StatementRecord = Prisma.StatementGetPayload<{
       select: {
         namaLengkap: true;
         nipp: true;
+        atasanId: true;
         businessArea: { select: { nama: true } };
       };
     };
@@ -20,8 +25,6 @@ const labels: Record<string, string> = {
   DIAJUKAN: "Menunggu persetujuan",
   DISETUJUI_ATASAN: "Disetujui atasan",
   DISETUJUI_TI: "Disetujui TI",
-  MENUNGGU_TANDA_TANGAN: "Menunggu tanda tangan",
-  MENUNGGU_VERIFIKASI: "Menunggu verifikasi arsip",
   SELESAI: "Selesai",
   DITOLAK: "Ditolak",
 };
@@ -31,8 +34,6 @@ const tones: Record<string, string> = {
   DIAJUKAN: "amber",
   DISETUJUI_ATASAN: "blue",
   DISETUJUI_TI: "blue",
-  MENUNGGU_TANDA_TANGAN: "blue",
-  MENUNGGU_VERIFIKASI: "amber",
   SELESAI: "green",
   DITOLAK: "red",
 };
@@ -40,9 +41,11 @@ const tones: Record<string, string> = {
 export function StatementList({
   statements,
   emptyMessage,
+  actor,
 }: {
   statements: StatementRecord[];
   emptyMessage: string;
+  actor: StatementActor;
 }) {
   if (!statements.length)
     return <div className="list-empty">{emptyMessage}</div>;
@@ -55,41 +58,51 @@ export function StatementList({
         <span>Status</span>
         <span>Aksi</span>
       </div>
-      {statements.map((statement) => (
-        <article className="table-row" key={statement.id}>
-          <div className="table-document">
-            <div className="document-icon" aria-hidden="true">
-              ▤
+      {statements.map((statement) => {
+        const label = statement.noRef ?? `Draf #${statement.id}`;
+        const permissions = getStatementActionPermissions(actor, {
+          pekerjaId: statement.pekerjaId,
+          atasanId: statement.pekerja.atasanId,
+          status: statement.status,
+          noRef: statement.noRef,
+        });
+
+        return (
+          <article className="table-row" key={statement.id}>
+            <div className="table-document">
+              <div className="document-icon" aria-hidden="true">
+                ▤
+              </div>
+              <div>
+                <strong>{label}</strong>
+                <span>
+                  {statement.pekerja.namaLengkap} ·{" "}
+                  {statement.pekerja.businessArea.nama}
+                </span>
+                <span className="table-reason">{statement.alasan}</span>
+              </div>
             </div>
-            <div>
-              <strong>{statement.noRef ?? `DRAF-${statement.id}`}</strong>
-              <span>
-                {statement.pekerja.namaLengkap} ·{" "}
-                {statement.pekerja.businessArea.nama}
-              </span>
-              <span className="table-reason">{statement.alasan}</span>
+            <span className="table-date">
+              {formatJakartaDate(statement.tanggal, {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
+            <span className={`status ${tones[statement.status]}`}>
+              <i />
+              {labels[statement.status]}
+            </span>
+            <div className="table-actions">
+              <StatementActions
+                statementId={statement.id}
+                label={label}
+                permissions={permissions}
+              />
             </div>
-          </div>
-          <span className="table-date">
-            {formatJakartaDate(statement.tanggal, {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-          </span>
-          <span className={`status ${tones[statement.status]}`}>
-            <i />
-            {labels[statement.status]}
-          </span>
-          <div className="table-actions">
-            <StatementActions
-              statementId={statement.id}
-              noRef={statement.noRef}
-              status={statement.status}
-            />
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { FigmaPortalShell } from "@/components/figma-portal-shell";
 import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -6,7 +8,6 @@ import { formatJakartaDate, getJakartaMonthStart } from "@/lib/jakarta-time";
 import {
   getStatementVisibilityScope,
   getApprovalQueueScope,
-  getVerificationQueueScope,
 } from "@/lib/auth/scope";
 
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
@@ -100,13 +101,11 @@ export default async function Home() {
   const user = await requireUser();
   const statementScope = getStatementVisibilityScope(user);
   const pendingScope = getApprovalQueueScope(user);
-  const verificationScope = getVerificationQueueScope(user);
   const monthStart = getJakartaMonthStart(new Date());
 
   const [
     totalStatements,
     pendingCount,
-    verificationCount,
     approvedThisMonth,
     recentStatements,
     pendingStatements,
@@ -115,7 +114,6 @@ export default async function Home() {
     prisma.statement.count({
       where: pendingScope,
     }),
-    prisma.statement.count({ where: verificationScope }),
     prisma.statement.count({
       where: {
         ...statementScope,
@@ -148,8 +146,6 @@ export default async function Home() {
     DIAJUKAN: "Menunggu persetujuan",
     DISETUJUI_ATASAN: "Disetujui atasan",
     DISETUJUI_TI: "Disetujui TI",
-    MENUNGGU_TANDA_TANGAN: "Menunggu tanda tangan",
-    MENUNGGU_VERIFIKASI: "Menunggu verifikasi arsip",
     SELESAI: "Selesai",
     DITOLAK: "Ditolak",
   };
@@ -158,8 +154,6 @@ export default async function Home() {
     DIAJUKAN: "review",
     DISETUJUI_ATASAN: "approved",
     DISETUJUI_TI: "complete",
-    MENUNGGU_TANDA_TANGAN: "approved",
-    MENUNGGU_VERIFIKASI: "review",
     SELESAI: "complete",
     DITOLAK: "revision",
   };
@@ -167,10 +161,8 @@ export default async function Home() {
   const workflowStage: Record<string, number> = {
     DIAJUKAN: 1,
     DISETUJUI_ATASAN: 2,
-    MENUNGGU_TANDA_TANGAN: 3,
-    MENUNGGU_VERIFIKASI: 4,
-    SELESAI: 5,
     DISETUJUI_TI: 3,
+    SELESAI: 3,
   };
   const currentStage = latestStatus ? (workflowStage[latestStatus] ?? 0) : 0;
   const isRejected = latestStatus === "DITOLAK";
@@ -183,7 +175,7 @@ export default async function Home() {
         businessArea: user.employee.businessArea.nama,
       }}
       role={user.role}
-      pendingCount={pendingCount + verificationCount}>
+      pendingCount={pendingCount}>
       <div className="fd-dashboard">
         <section className="welcome">
           <div>
@@ -194,9 +186,9 @@ export default async function Home() {
             <p>Pantau seluruh proses pernyataan Anda dalam satu tempat.</p>
           </div>
           {user.role === "PEKERJA" && (
-            <a className="primary-button" href="/statements/new">
+            <Link className="primary-button" href="/statements/new">
               <Icon name="plus" size={19} /> Buat pernyataan
-            </a>
+            </Link>
           )}
         </section>
 
@@ -214,13 +206,19 @@ export default async function Home() {
             <p>
               Setiap tahapan tercatat dan dapat Anda pantau secara transparan.
             </p>
-            <a href="/statements">
+            <Link href="/statements">
               Pelajari alur pengajuan <Icon name="arrow" />
-            </a>
+            </Link>
           </div>
           <div className="hero-visual">
             <div className="hero-logo">
-              <img src="/assets/kai-logo-official.png" alt="" />
+              <Image
+                src="/assets/kai-logo-official.png"
+                alt=""
+                width={400}
+                height={200}
+                priority
+              />
             </div>
             <div className="floating-card card-one">
               <span>01</span>
@@ -259,9 +257,7 @@ export default async function Home() {
             </div>
             <div>
               <span>Menunggu proses</span>
-              <strong>
-                {(pendingCount + verificationCount).toLocaleString("id-ID")}
-              </strong>
+              <strong>{pendingCount.toLocaleString("id-ID")}</strong>
               <small>Perlu ditindaklanjuti</small>
             </div>
             <Icon name="chevron" />
@@ -286,13 +282,16 @@ export default async function Home() {
                 <span>AKTIVITAS TERBARU</span>
                 <h3>Pernyataan terbaru</h3>
               </div>
-              <a href="/statements">
+              <Link href="/statements">
                 Lihat semua <Icon name="arrow" size={15} />
-              </a>
+              </Link>
             </div>
             <div className="statement-list">
               {recentStatements.map((item) => (
-                <a className="statement-row" href="/statements" key={item.id}>
+                <Link
+                  className="statement-row"
+                  href="/statements"
+                  key={item.id}>
                   <div className="document-icon">
                     <Icon name="file" size={20} />
                   </div>
@@ -313,7 +312,7 @@ export default async function Home() {
                   <span className="row-action">
                     <Icon name="chevron" size={18} />
                   </span>
-                </a>
+                </Link>
               ))}
               {recentStatements.length === 0 && (
                 <p className="fd-empty">Belum ada pengajuan pernyataan.</p>
@@ -338,7 +337,7 @@ export default async function Home() {
                     {recentStatements[0]
                       ? formatJakartaDate(
                           recentStatements[0].submittedAt ??
-                            recentStatements[0].tanggal,
+                            recentStatements[0].updatedAt,
                           { day: "numeric", month: "short", year: "numeric" },
                         )
                       : "Belum ada pengajuan"}
@@ -402,51 +401,25 @@ export default async function Home() {
                       : ""
                 }>
                 <b>
-                  {currentStage > 3 ? <Icon name="check" size={15} /> : "4"}
+                  {currentStage > 2 ? <Icon name="check" size={15} /> : "4"}
                 </b>
                 <div>
-                  <strong>Tanda tangan pekerja</strong>
+                  <strong>Selesai</strong>
                   <span>
-                    {latestStatus === "MENUNGGU_TANDA_TANGAN"
-                      ? "Unduh PDF, tanda tangani, lalu unggah scan"
-                      : currentStage > 3
-                        ? "Scan sudah diunggah"
-                        : isRejected
-                          ? "Tidak dilanjutkan"
-                          : "Menunggu persetujuan TI"}
-                  </span>
-                </div>
-              </div>
-              <div
-                className={
-                  currentStage === 4
-                    ? "current"
-                    : currentStage > 4
-                      ? "done"
-                      : ""
-                }>
-                <b>
-                  {currentStage > 4 ? <Icon name="check" size={15} /> : "5"}
-                </b>
-                <div>
-                  <strong>Verifikasi arsip</strong>
-                  <span>
-                    {currentStage === 4
-                      ? "Menunggu pemeriksaan Admin TI"
-                      : currentStage > 4
-                        ? "Selesai"
-                        : isRejected
-                          ? "Tidak dilanjutkan"
-                          : "Menunggu scan bertanda tangan"}
+                    {currentStage > 2
+                      ? "Dokumen selesai diproses"
+                      : isRejected
+                        ? "Tidak dilanjutkan"
+                        : "Menunggu persetujuan TI"}
                   </span>
                 </div>
               </div>
             </div>
             {pendingStatements.length > 0 && (
-              <a className="approval-link" href="/approvals">
+              <Link className="approval-link" href="/approvals">
                 {pendingStatements.length} pengajuan menunggu tindakan{" "}
                 <Icon name="arrow" />
-              </a>
+              </Link>
             )}
           </div>
         </section>

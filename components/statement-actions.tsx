@@ -1,59 +1,144 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AttachmentManager } from "@/components/attachment-manager";
+import { Icon } from "@/components/icon";
+import type { StatementActionPermissions } from "@/lib/auth/statement-permissions";
 
 export function StatementActions({
   statementId,
-  noRef,
-  status,
+  label,
+  permissions,
+  context = "list",
 }: {
   statementId: number;
-  noRef: string | null;
-  status: string;
+  label: string;
+  permissions: StatementActionPermissions;
+  context?: "list" | "detail";
 }) {
   const router = useRouter();
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const canUploadSignedDocument = status === "MENUNGGU_TANDA_TANGAN";
-  const hasSignedDocument =
-    status === "MENUNGGU_VERIFIKASI" || status === "SELESAI";
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleDelete() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/statements/${statementId}`, {
+        method: "DELETE",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error ?? "Pernyataan belum dapat dihapus.");
+      }
+      setConfirming(false);
+      if (context === "detail") router.push("/statements");
+      router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Terjadi kesalahan. Silakan coba lagi.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="statement-actions">
-      {status !== "DRAFT" && noRef && (
+      {context === "list" && permissions.canView && (
+        <Link
+          className="statement-action-icon"
+          href={`/statements/${statementId}`}
+          aria-label={`Lihat detail ${label}`}
+          title="Lihat detail">
+          <Icon name="eye" size={17} />
+        </Link>
+      )}
+
+      {permissions.canDownload && (
         <a
-          className="statement-download"
+          className="statement-action-icon"
           href={`/api/statements/${statementId}/pdf`}
-          aria-label={`Unduh PDF ${noRef}`}>
-          Unduh PDF
+          aria-label={`Unduh PDF ${label}`}
+          title="Unduh PDF">
+          <Icon name="download" size={17} />
         </a>
       )}
-      {(canUploadSignedDocument || hasSignedDocument) && (
-        <>
-          <button
-            className={`statement-upload-toggle${hasSignedDocument ? " is-secondary" : ""}`}
-            type="button"
-            aria-expanded={uploadOpen}
-            onClick={() => setUploadOpen((open) => !open)}>
-            {uploadOpen
-              ? "Tutup dokumen"
-              : hasSignedDocument
-                ? "Lihat dokumen bertanda tangan"
-                : "Unggah dokumen bertanda tangan"}
-          </button>
-          {uploadOpen && (
-            <div className="statement-upload-panel">
-              <AttachmentManager
-                statementId={statementId}
-                jenis="DOKUMEN_TTD"
-                readOnly={hasSignedDocument}
-                onUploadComplete={() => router.refresh()}
-              />
-            </div>
-          )}
-        </>
+
+      {permissions.canEdit && (
+        <Link
+          className="statement-action-icon"
+          href={`/statements/${statementId}/edit`}
+          aria-label={`Ubah ${label}`}
+          title="Ubah pernyataan">
+          <Icon name="edit" size={17} />
+        </Link>
       )}
+
+      {permissions.canDelete && (
+        <button
+          className="statement-action-icon is-danger"
+          type="button"
+          aria-label={`Hapus ${label}`}
+          title="Hapus pernyataan"
+          onClick={() => {
+            setError("");
+            setConfirming(true);
+          }}>
+          <Icon name="trash" size={17} />
+        </button>
+      )}
+
+      {confirming && (
+        <div
+          className="action-confirm-backdrop"
+          role="presentation"
+          onClick={() => !busy && setConfirming(false)}>
+          <div
+            className="action-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`confirm-title-${statementId}`}
+            onClick={(event) => event.stopPropagation()}>
+            <span className="action-confirm-icon" aria-hidden="true">
+              <Icon name="alert" size={20} />
+            </span>
+            <div>
+              <h3 id={`confirm-title-${statementId}`}>Hapus pernyataan?</h3>
+              <p>
+                <strong>{label}</strong> akan dihapus permanen beserta lampiran
+                dan riwayat persetujuannya. Tindakan ini tidak dapat dibatalkan.
+              </p>
+            </div>
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="action-confirm-footer">
+                    <div style={{ flex: '1 0 100%' }} />
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      disabled={busy}
+                      onClick={() => setConfirming(false)}>
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      className="danger-button"
+                      disabled={busy}
+                      onClick={() => void handleDelete()}>
+                      {busy ? "Menghapus..." : "Hapus permanen"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
     </div>
   );
 }

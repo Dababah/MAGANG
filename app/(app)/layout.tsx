@@ -2,10 +2,7 @@ import type { ReactNode } from "react";
 import { FigmaPortalShell } from "@/components/figma-portal-shell";
 import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
-import {
-  getApprovalQueueScope,
-  getVerificationQueueScope,
-} from "@/lib/auth/scope";
+import { getApprovalQueueScope } from "@/lib/auth/scope";
 
 export const instant = false;
 
@@ -15,9 +12,8 @@ export default async function AuthenticatedLayout({
   children: ReactNode;
 }) {
   const user = await requireUser();
-  const [approvalCount, verificationCount] = await Promise.all([
+  const [approvalCount] = await Promise.all([
     prisma.statement.count({ where: getApprovalQueueScope(user) }),
-    prisma.statement.count({ where: getVerificationQueueScope(user) }),
   ]);
 
   return (
@@ -28,7 +24,7 @@ export default async function AuthenticatedLayout({
         businessArea: user.employee.businessArea.nama,
       }}
       role={user.role}
-      pendingCount={approvalCount + verificationCount}>
+      pendingCount={approvalCount}>
       {children}
     </FigmaPortalShell>
   );

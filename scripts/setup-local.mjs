@@ -128,7 +128,7 @@ async function main() {
   ]);
 
   const formData = {
-    nomorDokumen: "LOCAL-SAMPLE-001",
+    nomorDokumen: "FR.SM/TI/018.004/10-2020",
     versi: "LOCAL-1",
     tanggalTerbit: new Date("2026-01-01T00:00:00.000Z"),
     teksKetentuan:

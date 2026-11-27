@@ -583,12 +583,39 @@ button {
   box-shadow: var(--shadow-md);
 }
 
-.primary-button:hover:not(:disabled) {
+.ghost-button {
+  background: transparent;
+  border: 1px solid var(--kai-border);
+  color: var(--kai-navy);
+  padding: var(--spacing-md) var(--spacing-xl);
+  font-size: 13px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ghost-button:hover:not(:disabled) {
+  border-color: var(--kai-blue);
+  box-shadow: 0 0 0 3px rgba(0, 61, 130, 0.1);
+}
+
+.ghost-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.danger-button {
+  background: var(--kai-danger);
+  color: white;
+  padding: var(--spacing-md) var(--spacing-xl);
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+}
+
+.danger-button:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 
-.primary-button:disabled {
+.danger-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

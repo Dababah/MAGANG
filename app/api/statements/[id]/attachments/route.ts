@@ -43,16 +43,16 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 
   const requestedType = new URL(_request.url).searchParams.get("jenis");
-  const attachmentType =
-    requestedType === "PENDUKUNG" || requestedType === "DOKUMEN_TTD"
-      ? requestedType
-      : undefined;
-  if (requestedType && !attachmentType) {
+  if (requestedType && requestedType !== "PENDUKUNG" && requestedType !== "DOKUMEN_TTD") {
     return NextResponse.json(
       { error: "Jenis lampiran tidak valid" },
       { status: 400 },
     );
   }
+  const attachmentType =
+    requestedType === "PENDUKUNG" || requestedType === "DOKUMEN_TTD"
+      ? requestedType
+      : undefined;
 
   const attachments = await prisma.attachment.findMany({
     where: {
@@ -123,10 +123,9 @@ export async function POST(request: Request, { params }: RouteContext) {
     );
   }
 
-  const isSignedDocument = statement.status === "MENUNGGU_TANDA_TANGAN";
   const canUploadSupporting =
     statement.status === "DRAFT" || statement.status === "DIAJUKAN";
-  if (!isSignedDocument && !canUploadSupporting) {
+  if (!canUploadSupporting) {
     return NextResponse.json(
       {
         error:
@@ -136,17 +135,14 @@ export async function POST(request: Request, { params }: RouteContext) {
     );
   }
 
-  if (isSignedDocument) {
-    const existingSignedDocument = await prisma.attachment.findFirst({
-      where: { statementId, jenis: "DOKUMEN_TTD" },
-      select: { id: true },
-    });
-    if (existingSignedDocument) {
-      return NextResponse.json(
-        { error: "Dokumen bertanda tangan sudah diunggah" },
-        { status: 409 },
-      );
-    }
+  const existingCount = await prisma.attachment.count({
+    where: { statementId, jenis: "PENDUKUNG" },
+  });
+  if (existingCount >= 5) {
+    return NextResponse.json(
+      { error: "Maksimal 5 lampiran pendukung per pernyataan" },
+      { status: 409 },
+    );
   }
 
   let savedStorageKey: string | null = null;
@@ -163,19 +159,17 @@ export async function POST(request: Request, { params }: RouteContext) {
 
     // Validate file
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-    const ALLOWED_MIME_TYPES = isSignedDocument
-      ? ["application/pdf", "image/jpeg", "image/png", "image/webp"]
-      : [
-          "application/pdf",
-          "image/jpeg",
-          "image/png",
-          "image/webp",
-          "application/msword",
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "application/vnd.ms-excel",
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "text/plain",
-        ];
+    const ALLOWED_MIME_TYPES = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/plain",
+    ];
 
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
@@ -204,18 +198,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     savedStorageKey = storageKey;
 
     const attachment = await prisma.$transaction(async (transaction) => {
-      if (isSignedDocument) {
-        const changed = await transaction.statement.updateMany({
-          where: { id: statementId, status: "MENUNGGU_TANDA_TANGAN" },
-          data: { status: "MENUNGGU_VERIFIKASI" },
-        });
-        if (!changed.count) throw new Error("SIGNED_DOCUMENT_STAGE_CHANGED");
-      }
-
       const created = await transaction.attachment.create({
         data: {
           statementId,
-          jenis: isSignedDocument ? "DOKUMEN_TTD" : "PENDUKUNG",
+          jenis: "PENDUKUNG",
           namaFile: file.name,
           tipeMime: file.type,
           ukuran: file.size,
@@ -234,7 +220,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       await transaction.auditLog.create({
         data: {
           userId: user.id,
-          aksi: isSignedDocument ? "UNGGAH_DOKUMEN_TTD" : "UNGGAH_LAMPIRAN",
+          aksi: "UNGGAH_LAMPIRAN",
           entitas: "Attachment",
           entitasId: String(created.id),
           dataSesudah: {

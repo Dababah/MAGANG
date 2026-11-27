@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef } from "react";
 
 interface AttachmentListProps {
@@ -251,7 +253,7 @@ export function AttachmentManager({
         {!attachmentsLoaded && <p aria-live="polite">Memuat lampiran...</p>}
         {attachmentsLoaded && !loadError && attachments.length > 0 ? (
           <div className="attachment-list">
-            <table>
+            <table className={readOnly ? "read-only" : undefined}>
               <thead>
                 <tr>
                   <th>File</th>
@@ -264,21 +266,25 @@ export function AttachmentManager({
               <tbody>
                 {attachments.map((attachment) => (
                   <tr key={attachment.id}>
-                    <td className="filename">
+                    <td className="filename" data-label="File">
                       <a
                         href={`/api/statements/${statementId}/attachments/${attachment.id}/download`}
                         download>
                         {attachment.namaFile}
                       </a>
                     </td>
-                    <td>{formatFileSize(attachment.ukuran)}</td>
-                    <td>
+                    <td data-label="Ukuran">
+                      {formatFileSize(attachment.ukuran)}
+                    </td>
+                    <td data-label="Diunggah oleh">
                       {attachment.uploader?.employee.namaLengkap ||
                         "Tidak diketahui"}
                     </td>
-                    <td>{formatDate(attachment.createdAt)}</td>
+                    <td data-label="Tanggal">
+                      {formatDate(attachment.createdAt)}
+                    </td>
                     {!readOnly && (
-                      <td>
+                      <td data-label="Aksi">
                         <button
                           type="button"
                           onClick={() => handleDeleteAttachment(attachment.id)}
@@ -310,6 +316,10 @@ export function AttachmentManager({
           font-weight: 600;
           margin-bottom: 16px;
           color: #222;
+        }
+
+        .attachment-section {
+          container: attachment-layout / inline-size;
         }
 
         .attachment-drop-zone {
@@ -391,37 +401,88 @@ export function AttachmentManager({
 
         .attachment-list {
           margin-top: 16px;
-          overflow-x: auto;
+          min-width: 0;
+          overflow: hidden;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
         }
 
         .attachment-list table {
           width: 100%;
+          table-layout: fixed;
           border-collapse: collapse;
           font-size: 14px;
+          color: #263445;
+          background: #fff;
+        }
+
+        .attachment-list th:first-child {
+          width: 40%;
+        }
+
+        .attachment-list th:nth-child(2) {
+          width: 13%;
+        }
+
+        .attachment-list th:nth-child(3) {
+          width: 25%;
+        }
+
+        .attachment-list th:nth-child(4) {
+          width: 22%;
+        }
+
+        .attachment-list table:not(.read-only) th:first-child {
+          width: 30%;
+        }
+
+        .attachment-list table:not(.read-only) th:nth-child(2) {
+          width: 12%;
+        }
+
+        .attachment-list table:not(.read-only) th:nth-child(3) {
+          width: 22%;
+        }
+
+        .attachment-list table:not(.read-only) th:nth-child(4) {
+          width: 22%;
+        }
+
+        .attachment-list table:not(.read-only) th:nth-child(5) {
+          width: 14%;
         }
 
         .attachment-list th {
-          background-color: #f5f5f5;
-          padding: 12px;
+          background-color: #f3f6fa;
+          padding: 12px 14px;
           text-align: left;
           font-weight: 600;
-          color: #333;
-          border-bottom: 1px solid #ddd;
+          color: #526174;
+          border-bottom: 1px solid #e2e8f0;
+          font-size: 12px;
+          letter-spacing: 0.02em;
         }
 
         .attachment-list td {
-          padding: 12px;
-          border-bottom: 1px solid #eee;
+          padding: 13px 14px;
+          border-bottom: 1px solid #edf0f4;
+          vertical-align: middle;
+          overflow-wrap: anywhere;
         }
 
-        .attachment-list tr:hover {
-          background-color: #fafafa;
+        .attachment-list tbody tr:last-child td {
+          border-bottom: 0;
+        }
+
+        .attachment-list tbody tr:hover {
+          background-color: #f8fafc;
         }
 
         .filename a {
-          color: #0066cc;
+          color: #075db5;
           text-decoration: none;
-          word-break: break-word;
+          overflow-wrap: anywhere;
+          line-height: 1.5;
         }
 
         .filename a:hover {
@@ -442,6 +503,76 @@ export function AttachmentManager({
         .delete-button:hover {
           background-color: #fee;
           border-color: #fcc;
+        }
+
+        @container attachment-layout (max-width: 640px) {
+          .attachment-list {
+            overflow: visible;
+            border: 0;
+            border-radius: 0;
+          }
+
+          .attachment-list table {
+            display: block;
+          }
+
+          .attachment-list thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+          }
+
+          .attachment-list tbody {
+            display: grid;
+            gap: 10px;
+          }
+
+          .attachment-list tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 8px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+          }
+
+          .attachment-list td {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            padding: 9px 0;
+            border: 0;
+            font-size: 13px;
+          }
+
+          .attachment-list td::before {
+            content: attr(data-label);
+            color: #718096;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+          }
+
+          .attachment-list td[data-label="File"],
+          .attachment-list td[data-label="Diunggah oleh"],
+          .attachment-list td[data-label="Tanggal"],
+          .attachment-list td[data-label="Aksi"] {
+            grid-column: 1 / -1;
+          }
+
+          .attachment-list .filename a {
+            font-weight: 600;
+          }
         }
 
         .attachment-empty {

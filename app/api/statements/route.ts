@@ -106,24 +106,28 @@ export async function POST(request: Request) {
   const { year, month, day } = getJakartaDateParts(now);
   const statement = await prisma.$transaction(
     async (transaction: Prisma.TransactionClient) => {
-      const counter = await transaction.refCounter.upsert({
-        where: { tahun_bulan: { tahun: year, bulan: month } },
-        create: { tahun: year, bulan: month, urutanTerakhir: 1 },
-        update: { urutanTerakhir: { increment: 1 } },
-      });
-      const noRef = `PST-${year}-${String(month).padStart(2, "0")}-${String(counter.urutanTerakhir).padStart(4, "0")}`;
+      let noRef = parsed.data.noRef;
+      if (!noRef) {
+        const counter = await transaction.refCounter.upsert({
+          where: { tahun_bulan: { tahun: year, bulan: month } },
+          create: { tahun: year, bulan: month, urutanTerakhir: 1 },
+          update: { urutanTerakhir: { increment: 1 } },
+        });
+        noRef = `PST-${year}-${String(month).padStart(2, "0")}-${String(counter.urutanTerakhir).padStart(4, "0")}`;
+      }
       const created = await transaction.statement.create({
         data: {
           noRef,
           tanggal: new Date(Date.UTC(year, month - 1, day)),
           pekerjaId: employee.id,
           formVersionId: formVersion.id,
-          namaLengkap: employee.namaLengkap,
-          nipp: employee.nipp,
-          jabatan: employee.jabatan,
-          tempatKedudukan: employee.tempatKedudukan,
+          namaLengkap: parsed.data.namaLengkap,
+          nipp: parsed.data.nipp,
+          jabatan: parsed.data.jabatan,
+          tempatKedudukan: parsed.data.tempatKedudukan,
           businessArea: employee.businessArea.nama,
           alasan: parsed.data.alasan,
+          tandaTangan: parsed.data.tandaTanganBase64,
           status: "DIAJUKAN",
           submittedAt: now,
         },

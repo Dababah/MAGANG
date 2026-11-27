@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 function Icon({
   name,
@@ -88,9 +89,12 @@ export default function LoginPage() {
       <section className="login-form-panel">
         <div className="login-inner">
           <div className="brand">
-            <img
+            <Image
               src="/assets/kai-logo-official.png"
               alt="PT Kereta Api Indonesia"
+              width={120}
+              height={60}
+              priority
             />
             <span>
               <strong>PORTAL</strong> PERNYATAAN
@@ -175,16 +179,37 @@ export default function LoginPage() {
         <div className="orb orb-two" />
         <div className="logo-3d">
           <div className="logo-depth depth-3">
-            <img src="/assets/kai-logo-official.png" alt="" />
+            <Image
+              src="/assets/kai-logo-official.png"
+              alt=""
+              width={400}
+              height={200}
+            />
           </div>
           <div className="logo-depth depth-2">
-            <img src="/assets/kai-logo-official.png" alt="" />
+            <Image
+              src="/assets/kai-logo-official.png"
+              alt=""
+              width={400}
+              height={200}
+            />
           </div>
           <div className="logo-depth depth-1">
-            <img src="/assets/kai-logo-official.png" alt="" />
+            <Image
+              src="/assets/kai-logo-official.png"
+              alt=""
+              width={400}
+              height={200}
+            />
           </div>
           <div className="logo-face">
-            <img src="/assets/kai-logo-official.png" alt="" />
+            <Image
+              src="/assets/kai-logo-official.png"
+              alt=""
+              width={400}
+              height={200}
+              priority
+            />
           </div>
         </div>
         <div className="art-message">

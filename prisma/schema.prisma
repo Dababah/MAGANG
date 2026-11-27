@@ -19,8 +19,6 @@ enum StatementStatus {
   DIAJUKAN
   DISETUJUI_ATASAN
   DISETUJUI_TI
-  MENUNGGU_TANDA_TANGAN
-  MENUNGGU_VERIFIKASI
   SELESAI
   DITOLAK
 }
@@ -120,6 +118,7 @@ model Statement {
   tempatKedudukan String          @map("tempat_kedudukan") @db.VarChar(150)
   businessArea    String          @map("business_area") @db.VarChar(150)
   alasan          String          @db.Text
+  tandaTangan     String?         @map("tanda_tangan") @db.Text
   status          StatementStatus @default(DRAFT)
   submittedAt     DateTime?       @map("diajukan_pada")
   createdAt       DateTime        @default(now()) @map("dibuat_pada")

@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       ? "DITOLAK"
       : stage === 1
         ? "DISETUJUI_ATASAN"
-        : "MENUNGGU_TANDA_TANGAN";
+        : "SELESAI";
 
   try {
     const updated = await prisma.$transaction(
