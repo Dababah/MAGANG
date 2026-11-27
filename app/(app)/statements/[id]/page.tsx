@@ -7,6 +7,7 @@ import { formatJakartaDate } from "@/lib/jakarta-time";
 import { BackToDashboard, PageHeading } from "@/components/statement-list";
 import { StatementActions } from "@/components/statement-actions";
 import { AttachmentManager } from "@/components/attachment-manager";
+import { DetailPrintButton } from "@/components/statement-detail-actions";
 import { Icon } from "@/components/icon";
 
 export const instant = false;
@@ -225,13 +226,7 @@ export default async function StatementDetailPage({
                   <Icon name="download" size={16} />
                   Unduh PDF
                 </a>
-                <button
-                  className="ghost-button"
-                  onClick={() => window.print()}
-                  type="button">
-                  <Icon name="print" size={16} />
-                  Cetak
-                </button>
+                <DetailPrintButton />
               </>
             )}
           </div>
