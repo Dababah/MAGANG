@@ -120,6 +120,10 @@ export function EditStatementForm({
                   value={namaLengkap}
                   onChange={(event) => setNamaLengkap(event.target.value)}
                   required
+                  minLength={3}
+                  maxLength={120}
+                  pattern="[A-Za-zÀ-ÿ'.\s]+"
+                  title="Nama hanya boleh berisi huruf (boleh ada spasi, titik, dan tanda hubung)"
                 />
               </label>
               <label>
@@ -128,6 +132,9 @@ export function EditStatementForm({
                   value={nipp}
                   onChange={(event) => setNipp(event.target.value)}
                   required
+                  pattern="\d{1,10}"
+                  title="NIPP harus berupa 1-10 digit angka"
+                  inputMode="numeric"
                 />
               </label>
               <label>
@@ -136,6 +143,8 @@ export function EditStatementForm({
                   value={jabatan}
                   onChange={(event) => setJabatan(event.target.value)}
                   required
+                  minLength={2}
+                  maxLength={120}
                 />
               </label>
               <label>
@@ -146,6 +155,8 @@ export function EditStatementForm({
                     setTempatKedudukan(event.target.value)
                   }
                   required
+                  minLength={2}
+                  maxLength={120}
                 />
               </label>
               <label>

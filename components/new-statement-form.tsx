@@ -206,23 +206,61 @@ export function NewStatementForm({
                   Dengan ini, saya yang bertandatangan di bawah ini:
                 </p>
                 <div className="grid gap-4 md:grid-cols-2">
-                  {[
-                    { label: "Nama Lengkap", value: namaLengkap, setter: setNamaLengkap },
-                    { label: "NIPP", value: nipp, setter: setNipp },
-                    { label: "Jabatan", value: jabatan, setter: setJabatan },
-                    { label: "Tempat Kedudukan", value: tempatKedudukan, setter: setTempatKedudukan },
-                  ].map((field) => (
-                    <div key={field.label}>
-                      <label className="block text-xs font-medium text-slate-500">
-                        {field.label}
-                      </label>
-                      <input
-                        className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
-                        value={field.value}
-                        onChange={(e) => field.setter(e.target.value)}
-                      />
-                    </div>
-                  ))}
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Nama Lengkap
+                    </label>
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
+                      value={namaLengkap}
+                      onChange={(e) => setNamaLengkap(e.target.value)}
+                      required
+                      minLength={3}
+                      maxLength={120}
+                      pattern="[A-Za-zÀ-ÿ'.\s]+"
+                      title="Nama hanya boleh berisi huruf (boleh ada spasi, titik, dan tanda hubung)"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      NIPP
+                    </label>
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
+                      value={nipp}
+                      onChange={(e) => setNipp(e.target.value)}
+                      required
+                      pattern="\d{1,10}"
+                      title="NIPP harus berupa 1-10 digit angka"
+                      inputMode="numeric"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Jabatan
+                    </label>
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
+                      value={jabatan}
+                      onChange={(e) => setJabatan(e.target.value)}
+                      required
+                      minLength={2}
+                      maxLength={120}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Tempat Kedudukan
+                    </label>
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
+                      value={tempatKedudukan}
+                      onChange={(e) => setTempatKedudukan(e.target.value)}
+                      required
+                      minLength={2}
+                      maxLength={120}
+                    />
+                  </div>
                 </div>
                 <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700 border border-slate-100">
                   Menyatakan tidak bersedia dilaksanakan install/uninstall
