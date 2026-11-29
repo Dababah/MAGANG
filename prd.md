@@ -4,9 +4,9 @@ Dokumen ini menjelaskan tujuan produk, perilaku aplikasi yang tersedia, struktur
 
 ## 1. Ringkasan Produk
 
-Portal Pernyataan KAI adalah aplikasi untuk mengelola pengajuan pernyataan pekerja, persetujuan berjenjang, pengumpulan scan dokumen bertanda tangan, dan verifikasi arsip. Setelah disetujui Admin TI, pekerja mengunduh PDF, menandatangani dokumen secara fisik, lalu mengunggah scan PDF atau foto. Admin TI memeriksa unggahan dan menyelesaikan arsip. Pengajuan yang ditolak juga masuk ke arsip.
+Portal Pernyataan KAI adalah aplikasi internal untuk mengelola pengajuan surat pernyataan pekerja dan persetujuan berjenjang. Alur utama sesuai kode: pekerja mengajukan (DIAJUKAN) → atasan langsung menyetujui (DISETUJUI_ATASAN) → Admin TI menyetujui (SELESAI) atau menolak (DITOLAK) pada tahap mana pun. PDF digital dihasilkan dari snapshot data pekerja dan FormVersion, dapat diunduh selama status bukan DRAFT dan masih dalam cakupan akses. Status DISETUJUI_TI dipertahankan hanya sebagai kompatibilitas data lama/arsip; status MENUNGGU_TANDA_TANGAN dan MENUNGGU_VERIFIKASI **tidak ada** di enum Prisma dan tidak dipakai alur aktif.
 
-Produk menggunakan Next.js App Router untuk antarmuka dan API, Prisma ORM untuk akses MySQL, serta sistem sesi berbasis cookie. Akun dibuat dan dikelola di database, bukan melalui pendaftaran mandiri.
+Produk menggunakan Next.js 16 App Router (Turbopack), React 19, Prisma ORM untuk Postgres (Supabase), Zod untuk validasi, `pdfkit` untuk generasi PDF, `@vercel/blob` untuk penyimpanan privat, serta sesi berbasis cookie. Akun dibuat dan dikelola di database oleh administrator, bukan melalui pendaftaran mandiri.
 
 ### Tujuan
 
@@ -57,13 +57,24 @@ Status yang didefinisikan di database:
 | `DRAFT`                 | Draf. Skema mendukung status ini, tetapi form aktif langsung membuat pengajuan `DIAJUKAN`.                                     |
 | `DIAJUKAN`              | Pengajuan dikirim dan menunggu persetujuan atasan.                                                                             |
 | `DISETUJUI_ATASAN`      | Atasan menyetujui; menunggu keputusan Admin TI.                                                                                |
-| `MENUNGGU_TANDA_TANGAN` | Admin TI menyetujui; pekerja perlu mengunduh PDF, menandatangani secara fisik, lalu mengunggah scan.                           |
-| `MENUNGGU_VERIFIKASI`   | Scan tanda tangan telah diunggah; menunggu pemeriksaan final Admin TI/Super Admin.                                             |
-| `SELESAI`               | Dokumen bertanda tangan telah diverifikasi dan selesai diarsipkan.                                                             |
-| `DISETUJUI_TI`          | Status kompatibilitas data/alur lama; masih diperlakukan sebagai status arsip. Alur persetujuan saat ini tidak menuju ke sini. |
+| `DISETUJUI_TI`          | Admin TI menyetujui; dokumen dapat diunduh sebagai PDF digital final.                                                          |
+| `SELESAI`               | Dokumen selesai dan diarsipkan.                                                                                               |
 | `DITOLAK`               | Pengajuan ditolak pada salah satu tahap dan masuk arsip.                                                                       |
 
 Pada setiap penolakan, catatan wajib disertakan. Catatan persetujuan bersifat opsional.
+
+### 3.1 Validasi Data Pekerja
+
+Validasi ketat diterapkan baik di server (Zod) maupun di form (client-side):
+
+- **Nama lengkap** (`namaLengkap`): minimal 3, maksimal 120 karakter; hanya boleh huruf, spasi, titik, dan tanda hubung — **tidak boleh** mengandung angka atau simbol.
+- **NIPP** (`nipp`): wajib 1–10 digit angka (`/^\d{1,10}$/`).
+- **Jabatan** (`jabatan`): minimal 2, maksimal 120 karakter.
+- **Tempat kedudukan** (`tempatKedudukan`): minimal 2, maksimal 120 karakter.
+- **Alasan** (`alasan`): minimal 10, maksimal 5.000 karakter.
+- **No. Ref** (`noRef`): format `PST-YYYY-MM-NNNN` (opsional saat pengajuan; dibuat otomatis oleh sistem jika tidak diisi).
+
+Aturan ini dipakai oleh `createStatementSchema` dan `updateStatementSchema` di [lib/validators/statement.ts](lib/validators/statement.ts), dan dipetakan ke atribut `minLength`/`maxLength`/`pattern` pada input di [components/new-statement-form.tsx](components/new-statement-form.tsx) dan [components/edit-statement-form.tsx](components/edit-statement-form.tsx).
 
 ## 4. Matriks Role dan Akses
 
@@ -238,7 +249,7 @@ Gunakan tombol **Keluar** pada sidebar dashboard. Tombol memanggil `POST /api/au
 
 ## 7. Data dan Model Database
 
-Database MySQL didefinisikan dalam `prisma/schema.prisma` dan diakses server-side melalui Prisma Client.
+Database Postgres (Supabase) didefinisikan dalam `prisma/schema.prisma` dan diakses server-side melalui Prisma Client.
 
 | Model          | Tanggung jawab                                                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +270,7 @@ Relasi penting: setiap pekerja mempunyai satu user opsional; pekerja dapat memil
 
 - Next.js 16 App Router dan React 19: halaman server/client serta route handler API.
 - TypeScript: pemeriksaan tipe aplikasi.
-- Prisma 6 dan MySQL: skema serta akses data. Database dapat berjalan lokal atau melalui penyedia MySQL cloud.
+- Prisma 6 dan Postgres: skema serta akses data. Database dapat berjalan lokal (Docker) atau melalui penyedia Postgres cloud (Supabase, Neon, RDS).
 - `@vercel/blob` digunakan untuk penyimpanan privat saat `BLOB_READ_WRITE_TOKEN` tersedia; server lokal tanpa token memakai `.private/uploads`.
 - Zod: validasi input request.
 - Node.js `crypto` (`scrypt`, `randomBytes`, SHA-256): password dan sesi.
@@ -286,7 +297,7 @@ Folder penting:
 ### Prasyarat
 
 - Node.js versi yang kompatibel dengan Next.js 16 dan npm.
-- Server MySQL yang dapat dijangkau. Untuk uji online, gunakan penyedia MySQL cloud; untuk pengembangan offline, gunakan MySQL lokal.
+- Server Postgres yang dapat dijangkau. Untuk uji online, gunakan Supabase/Neon/RDS; untuk pengembangan offline, gunakan Postgres lokal (Docker).
 - PowerShell di Windows (contoh perintah di bawah mengikuti workspace ini).
 
 ### Instalasi dan konfigurasi
@@ -309,10 +320,10 @@ Folder penting:
    Copy-Item .env.example .env
    ```
 
-4. Edit `DATABASE_URL` dalam `.env` agar cocok dengan MySQL yang digunakan. Untuk deployment Vercel, ikuti [panduan deploy](docs/DEPLOY-VERCEL-MYSQL.md). Jangan commit URL asli:
+4. Edit `DATABASE_URL` dalam `.env` agar cocok dengan Postgres (Supabase) yang digunakan. Untuk deployment Vercel, ikuti [panduan deploy](docs/DEPLOY-VERCEL-POSTGRES.md). Jangan commit URL asli:
 
    ```dotenv
-   DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE_NAME"
+   DATABASE_URL="postgresql://postgres:PASSWORD@db.<ref>.supabase.co:5432/postgres?schema=public&sslmode=require"
    NODE_ENV="development"
    ```
 
@@ -328,7 +339,7 @@ Folder penting:
    Remove-Item Env:LOCAL_APP_PASSWORD
    ```
 
-   Set `DATABASE_URL` ke host localhost dan database `pernyataan_kai_local` sebelum perintah tersebut. Script menolak database selain `pernyataan_kai_local` pada localhost, membuat empat role, relasi atasan-bawahan, dan formulir contoh. Jangan gunakan akun/form contoh untuk kegiatan resmi.
+   Set `DATABASE_URL` ke host localhost dan database `pernyataan_kai_local` **atau** project Supabase percobaan (`*.supabase.co:5432`) sebelum perintah tersebut. Script menolak database selain dua tersebut, membuat empat role, relasi atasan-bawahan, dan formulir contoh. Jangan gunakan akun/form contoh untuk kegiatan resmi.
 
    Repository juga memiliki `scripts/seed-data.mjs` untuk akun berawalan `TEST-*`; script itu memakai password default `TesPassword123!` bila `LOCAL_APP_PASSWORD` tidak diatur dan hanya menolak `NODE_ENV=production`. Script tersebut tidak memvalidasi nama database, dapat mengubah record bernomor NIPP TEST, serta mengaktifkan formulir test. Jangan jalankan pada database yang berisi data nyata atau database bersama. Utamakan `db:setup-local` di database lokal terpisah.
 
@@ -348,7 +359,7 @@ NIPP akun lokal: `LOCAL-PEKERJA-01`, `LOCAL-ATASAN-01`, `LOCAL-ADMIN-TI-01`, dan
 
 ### A. Pastikan aplikasi siap
 
-1. Pastikan MySQL berjalan atau database cloud dapat dijangkau, serta `.env` menunjuk ke database yang benar.
+1. Pastikan Postgres (Supabase) berjalan atau database cloud dapat dijangkau, serta `.env` menunjuk ke database yang benar.
 2. Pastikan `.env` menunjuk ke database yang memang disiapkan untuk pengembangan, lalu jalankan `npx prisma validate --schema prisma/schema.prisma`, `npx prisma db push --schema prisma/schema.prisma`, dan `npm run db:generate`. Periksa nama/host database sebelum `db push`; jangan arahkan ke production tanpa backup dan proses migrasi yang disetujui. Pastikan administrator telah menyiapkan akun dan data yang diizinkan.
 3. Jalankan `npm run dev` dan buka `/login`.
 
@@ -489,7 +500,7 @@ Kirim `POST /api/approvals/{id}` dengan `Content-Type: application/json` dan coo
 | `npm run db:generate`                              | Menghasilkan Prisma Client dari schema.                 |
 | `npx prisma db push --schema prisma/schema.prisma` | Menyelaraskan schema ke database lokal.                 |
 
-Pemeriksaan build/lint/typecheck tidak menggantikan pengujian integrasi MySQL atau pengujian browser terhadap role dan alur sesi.
+Pemeriksaan build/lint/typecheck tidak menggantikan pengujian integrasi Postgres atau pengujian browser terhadap role dan alur sesi.
 
 ## 14. Pemecahan Masalah
 
@@ -502,7 +513,7 @@ Pemeriksaan build/lint/typecheck tidak menggantikan pengujian integrasi MySQL at
 
 ### Error koneksi/database
 
-- Pastikan MySQL hidup, database telah dibuat, dan `DATABASE_URL` tepat.
+- Pastikan Postgres (Supabase) hidup, database telah dibuat, dan `DATABASE_URL` tepat.
 - Jalankan `npx prisma db push --schema prisma/schema.prisma` lalu `npm run db:generate`.
 - Jangan meletakkan tanda kutip yang tidak semestinya atau password database yang belum di-URL-encode pada URL koneksi.
 

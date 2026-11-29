@@ -1,6 +1,6 @@
-# Deployment Portal Pernyataan KAI dengan MySQL
+# Deployment Portal Pernyataan KAI dengan Postgres (Supabase)
 
-Aplikasi menggunakan Next.js dan Prisma dengan MySQL. Vercel menjalankan aplikasi, sedangkan database MySQL disediakan terpisah. `db:setup-local` hanya untuk database lokal `pernyataan_kai_local`; database Preview/Production harus memakai provisioning berizin.
+Aplikasi menggunakan Next.js dan Prisma dengan **Postgres**. Vercel menjalankan aplikasi, sedangkan database Postgres disediakan terpisah — contoh praktis: **Supabase** (Postgres managed). `db:setup-local` hanya untuk database lokal `pernyataan_kai_local`; database Preview/Production harus memakai provisioning berizin.
 
 ## 1. Siapkan Repository
 
@@ -16,20 +16,22 @@ Jangan commit `.env`, URL database, password, atau data pribadi pegawai.
 
 Jangan jalankan `npm run db:setup-local` di Vercel. Command tersebut hanya menerima host localhost dan database `pernyataan_kai_local`.
 
-## 2. Siapkan MySQL
+## 2. Siapkan Postgres (Supabase)
 
-1. Buat database MySQL untuk Preview dan Production secara terpisah.
-2. Buat user database dengan hak minimum yang diperlukan.
-3. Pastikan koneksi serverless Vercel didukung oleh provider, termasuk TLS dan aturan jaringan.
+1. Buat project Supabase baru (atau pilih Postgres lain: Neon, RDS, dsb).
+2. Di dashboard Supabase, buka **Settings → Database** dan salin **Connection string (URI)**; tambahkan `?schema=public&sslmode=require` bila belum ada.
+3. Buat project Supabase terpisah untuk Preview dan Production.
 4. Simpan connection string hanya sebagai environment variable server-side `DATABASE_URL` di Vercel. Jangan memakai prefix `NEXT_PUBLIC_`.
 
 Format connection string:
 
 ```text
-mysql://USER:URL_ENCODED_PASSWORD@HOST:PORT/DATABASE_NAME
+postgresql://postgres:PASSWORD@db.<project-ref>.supabase.co:5432/postgres?schema=public&sslmode=require
 ```
 
-Encode karakter khusus di bagian username/password sesuai format URL. Jangan kirim string yang berisi kredensial ke chat atau commit.
+Jangan kirim string yang berisi kredensial ke chat atau commit.
+
+> Catatan: **Vercel Blob** dipakai untuk penyimpanan lampiran privat (`BLOB_READ_WRITE_TOKEN`); **bukan** Supabase Storage. Tidak perlu mengaktifkan Supabase Auth/Storage.
 
 ## 3. Terapkan Schema
 
@@ -79,7 +81,7 @@ PDF dari aplikasi harus ditinjau oleh pihak berwenang sebelum digunakan sebagai 
 | Gejala                             | Pemeriksaan                                                                                                      |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Build gagal terkait `DATABASE_URL` | Pastikan variable tersedia pada scope Vercel yang benar, kemudian redeploy.                                      |
-| Prisma tidak terhubung             | Periksa host, port, user, password ter-encode, TLS, firewall, dan batas koneksi provider.                        |
+| Prisma tidak terhubung             | Pastikan connection string Postgres benar (termasuk `?schema=public&sslmode=require` untuk Supabase). Periksa batas koneksi serverless Vercel (biasanya <5s; Supabase mendukung `?pgbouncer=true` bila perlu).  |
 | Tabel belum ada                    | Jalankan `npx prisma db push --schema prisma/schema.prisma` pada database yang benar.                            |
 | Login tidak berhasil               | Pastikan User dan Employee ada serta aktif, role tepat, NIPP cocok, dan password di-hash dengan format aplikasi. |
 | Pengajuan gagal                    | Pastikan BusinessArea pekerja aktif, relasi data sesuai, FormVersion aktif, dan alasan memenuhi validasi.        |

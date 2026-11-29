@@ -14,7 +14,6 @@ type EditableStatement = {
   namaLengkap: string;
   nipp: string;
   jabatan: string;
-  tempatKedudukan: string;
   businessArea: string;
   tandaTangan: string | null;
   formNomor: string;
@@ -32,9 +31,6 @@ export function EditStatementForm({
   const [namaLengkap, setNamaLengkap] = useState(statement.namaLengkap);
   const [nipp, setNipp] = useState(statement.nipp);
   const [jabatan, setJabatan] = useState(statement.jabatan);
-  const [tempatKedudukan, setTempatKedudukan] = useState(
-    statement.tempatKedudukan,
-  );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -64,7 +60,7 @@ export function EditStatementForm({
           namaLengkap,
           nipp,
           jabatan,
-          tempatKedudukan,
+          tempatKedudukan: statement.businessArea,
           tandaTanganBase64: signature,
         }),
       });
@@ -148,19 +144,7 @@ export function EditStatementForm({
                 />
               </label>
               <label>
-                Tempat kedudukan
-                <input
-                  value={tempatKedudukan}
-                  onChange={(event) =>
-                    setTempatKedudukan(event.target.value)
-                  }
-                  required
-                  minLength={2}
-                  maxLength={120}
-                />
-              </label>
-              <label>
-                Business area
+                Lokasi
                 <input value={statement.businessArea} readOnly disabled />
               </label>
             </div>

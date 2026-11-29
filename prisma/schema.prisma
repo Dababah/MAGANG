@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -98,8 +98,8 @@ model FormVersion {
   id            Int         @id @default(autoincrement())
   nomorDokumen  String      @map("nomor_dokumen") @db.VarChar(60)
   versi         String      @db.VarChar(20)
-  tanggalTerbit DateTime    @map("tanggal_terbit") @db.Date
-  teksKetentuan String      @map("teks_ketentuan") @db.Text
+  tanggalTerbit DateTime    @map("tanggal_terbit")
+  teksKetentuan String      @map("teks_ketentuan")
   aktif         Boolean     @default(true)
   statements    Statement[]
 
@@ -109,7 +109,7 @@ model FormVersion {
 model Statement {
   id              Int             @id @default(autoincrement())
   noRef           String?         @unique @map("no_ref") @db.VarChar(40)
-  tanggal         DateTime        @db.Date
+  tanggal         DateTime
   pekerjaId       Int             @map("pekerja_id")
   formVersionId   Int             @map("form_version_id")
   namaLengkap     String          @map("nama_lengkap") @db.VarChar(150)
@@ -117,8 +117,8 @@ model Statement {
   jabatan         String          @db.VarChar(150)
   tempatKedudukan String          @map("tempat_kedudukan") @db.VarChar(150)
   businessArea    String          @map("business_area") @db.VarChar(150)
-  alasan          String          @db.Text
-  tandaTangan     String?         @map("tanda_tangan") @db.Text
+  alasan          String
+  tandaTangan     String?         @map("tanda_tangan")
   status          StatementStatus @default(DRAFT)
   submittedAt     DateTime?       @map("diajukan_pada")
   createdAt       DateTime        @default(now()) @map("dibuat_pada")
@@ -135,17 +135,17 @@ model Statement {
 }
 
 model Attachment {
-  id          Int       @id @default(autoincrement())
-  statementId Int       @map("statement_id")
+  id          Int            @id @default(autoincrement())
+  statementId Int            @map("statement_id")
   jenis       AttachmentType @default(PENDUKUNG)
-  namaFile    String    @map("nama_file") @db.VarChar(255)
-  tipeMime    String    @map("tipe_mime") @db.VarChar(100)
+  namaFile    String         @map("nama_file") @db.VarChar(255)
+  tipeMime    String         @map("tipe_mime") @db.VarChar(100)
   ukuran      Int
-  filePath    String    @map("file_path") @db.VarChar(500)
-  uploadedBy  Int       @map("uploaded_by")
-  createdAt   DateTime  @default(now()) @map("dibuat_pada")
-  statement   Statement @relation(fields: [statementId], references: [id], onDelete: Cascade)
-  uploader    User      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+  filePath    String         @map("file_path") @db.VarChar(500)
+  uploadedBy  Int            @map("uploaded_by")
+  createdAt   DateTime       @default(now()) @map("dibuat_pada")
+  statement   Statement      @relation(fields: [statementId], references: [id], onDelete: Cascade)
+  uploader    User           @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
 
   @@index([statementId])
   @@index([uploadedBy])
@@ -158,7 +158,7 @@ model Approval {
   tahap       Int
   approverId  Int       @map("approver_id")
   keputusan   Decision
-  catatan     String?   @db.Text
+  catatan     String?
   waktu       DateTime  @default(now())
   statement   Statement @relation(fields: [statementId], references: [id], onDelete: Restrict)
   approver    Employee  @relation(fields: [approverId], references: [id], onDelete: Restrict)

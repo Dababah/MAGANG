@@ -157,12 +157,8 @@ export default async function StatementDetailPage({
               <dd>{statement.jabatan}</dd>
             </div>
             <div>
-              <dt>Tempat kedudukan</dt>
+              <dt>Lokasi</dt>
               <dd>{statement.tempatKedudukan}</dd>
-            </div>
-            <div>
-              <dt>Business area</dt>
-              <dd>{statement.businessArea}</dd>
             </div>
           </dl>
 

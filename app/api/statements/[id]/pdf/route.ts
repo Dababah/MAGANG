@@ -92,7 +92,6 @@ function fitTextToHeight(
 
 function drawHeader(
   document: PDFKit.PDFDocument,
-  page: number,
   formVersion: StatementDocument["formVersion"],
 ) {
   const x = 32;
@@ -103,6 +102,13 @@ function drawHeader(
   const titleColumn = 220;
   const detailsX = x + logoColumn + titleColumn;
 
+  const detailRows = [
+    ["Nomor", formVersion.nomorDokumen],
+    ["Tanggal Terbit", formatJakartaDate(formVersion.tanggalTerbit)],
+    ["Versi", formVersion.versi],
+  ];
+  const detailRowHeight = height / detailRows.length;
+
   document.save();
   document.lineWidth(0.55).strokeColor("#555555").fillColor("#222222");
   document.rect(x, y, width, height).stroke();
@@ -111,19 +117,20 @@ function drawHeader(
     .lineTo(x + logoColumn, y + height)
     .stroke();
   document
-    .moveTo(x + logoColumn + titleColumn, y)
-    .lineTo(x + logoColumn + titleColumn, y + height)
+    .moveTo(detailsX, y)
+    .lineTo(detailsX, y + height)
     .stroke();
   document
     .moveTo(x, y + 28)
-    .lineTo(x + width, y + 28)
+    .lineTo(detailsX, y + 28)
     .stroke();
-  document
-    .moveTo(detailsX, y + 14)
-    .lineTo(x + width, y + 14)
-    .moveTo(detailsX, y + 42)
-    .lineTo(x + width, y + 42)
-    .stroke();
+  detailRows.forEach((_, index) => {
+    if (index === 0) return;
+    document
+      .moveTo(detailsX, y + index * detailRowHeight)
+      .lineTo(x + width, y + index * detailRowHeight)
+      .stroke();
+  });
 
   document.image(
     path.join(
@@ -177,18 +184,11 @@ function drawHeader(
       align: "center",
     });
 
-  const details = [
-    ["Nomor", formVersion.nomorDokumen],
-    ["Tanggal Terbit", formatJakartaDate(formVersion.tanggalTerbit)],
-    ["Versi", formVersion.versi],
-    ["Halaman", `${page} dari 1`],
-  ];
-  details.forEach(([label, value], index) => {
-    const row = index < 2 ? index : index - 2;
-    const columnY = index < 2 ? y + 4 + row * 14 : y + 32 + row * 14;
+  detailRows.forEach(([label, value], index) => {
+    const rowY = y + index * detailRowHeight + 3;
     document.font("Helvetica").fontSize(6.5).fillColor("#222222");
-    document.text(label, detailsX + 4, columnY, { width: 54 });
-    document.text(`: ${safePdfText(value)}`, detailsX + 60, columnY, {
+    document.text(label, detailsX + 4, rowY, { width: 54 });
+    document.text(`: ${safePdfText(value)}`, detailsX + 60, rowY, {
       width: 123,
       ellipsis: true,
     });
@@ -240,40 +240,47 @@ function drawTermsBox(document: PDFKit.PDFDocument) {
   const y = 475;
   const width = 519;
   const height = 335;
+  const innerX = x + 12;
   const termsWidth = width - 24;
-  const termsHeight = height - 42;
   const officialTerms = [
     "Semua perangkat keras yang digunakan dalam rangka dinas bagi pekerja di PT Kereta Api Indonesia (Persero) merupakan milik Perusahaan dan harus terinstall perangkat lunak yang berlisensi milik Perusahaan.",
     "Pekerja DILARANG melakukan instalasi perangkat lunak tidak berlisensi atau bajakan pada perangkat keras Perusahaan, instalasi perangkat lunak berlisensi milik Perusahaan dapat menghubungi unit Sistem Informasi di Daop/Divre/Balai Yasa atau unit IT Operation untuk unit kerja kantor pusat.",
     "Penggunaan perangkat lunak tidak berlisensi atau bajakan dapat membawa virus atau malware yang menimbulkan risiko keamanan dan memberikan citra negatif bagi Perusahaan.",
     "Pelanggaran terhadap penggunaan perangkat lunak tidak berlisensi atau bajakan dapat berakibat sanksi mulai dari denda hingga berisiko tuntutan hukum sesuai dengan peraturan perundang-undangan yang berlaku terkait Hak Cipta.",
   ];
-  const terms = fitTextToHeight(
-    document,
-    officialTerms
-      .map((t, i) => `${String.fromCharCode(97 + i)}. ${t}`)
-      .join("\n"),
-    termsWidth,
-    termsHeight,
-    7,
-  );
 
   document.save().lineWidth(0.55).strokeColor("#333333");
   document.rect(x, y, width, height).stroke();
   document.font("Helvetica-Bold").fontSize(8).fillColor("#111111");
   document.text(
     "Ketentuan Perusahaan dan Peraturan Perundang-undangan:",
-    x + 12,
+    innerX,
     y + 10,
     {
-      width: width - 24,
+      width: termsWidth,
     },
   );
-  document.font("Helvetica").fontSize(7);
-  document.text(terms, x + 12, y + 28, {
-    width: termsWidth,
-    lineGap: 2,
-    ellipsis: true,
+
+  let itemY = y + 28;
+  const itemGap = 6;
+  officialTerms.forEach((term, index) => {
+    const bottom = y + height - 10;
+    const text = `${String.fromCharCode(97 + index)}. ${term}`;
+    const remaining = bottom - itemY;
+    const wrapped =
+      document
+        .font("Helvetica")
+        .fontSize(7)
+        .heightOfString(safePdfText(text), { width: termsWidth, lineGap: 2 }) >
+      remaining
+        ? fitTextToHeight(document, text, termsWidth, remaining, 7)
+        : text;
+    document.font("Helvetica").fontSize(7).fillColor("#111111");
+    document.text(safePdfText(wrapped), innerX, itemY, {
+      width: termsWidth,
+      lineGap: 2,
+    });
+    itemY = document.y + itemGap;
   });
   document.restore();
 }
@@ -284,7 +291,7 @@ function drawFirstPage(
 ) {
   const x = 38;
   const right = 557;
-  drawHeader(document, 1, statement.formVersion);
+  drawHeader(document, statement.formVersion);
   drawMetadata(document, statement);
 
   let y = 150;
@@ -304,7 +311,7 @@ function drawFirstPage(
     ["Nama Lengkap", statement.namaLengkap],
     ["NIPP", statement.nipp],
     ["Jabatan", statement.jabatan],
-    ["Tempat Kedudukan", statement.tempatKedudukan],
+    ["Lokasi", statement.tempatKedudukan],
   ];
   identity.forEach(([label, value]) => {
     document.font("Helvetica").fontSize(7.5).fillColor("#111111");

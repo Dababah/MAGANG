@@ -34,7 +34,7 @@ export default async function NewStatementPage() {
               namaLengkap: employee.namaLengkap,
               nipp: employee.nipp,
               jabatan: employee.jabatan,
-              tempatKedudukan: employee.tempatKedudukan,
+              tempatKedudukan: employee.businessArea.nama,
               businessArea: employee.businessArea.nama,
             }
           : null

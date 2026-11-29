@@ -1,20 +1,24 @@
 # Menjalankan Portal secara Lokal
 
-Untuk menguji aplikasi tanpa akses data KAI, gunakan database lokal khusus `pernyataan_kai_local`. Satu command menyiapkan empat role, relasi atasan-bawahan, dan formulir contoh. Data pegawai memakai awalan `LOCAL-`/`Contoh Lokal`; nomor formulir mengikuti revisi resmi `FR.SM/TI/018.004/10-2020`, tetapi isi formulir dan data lainnya tetap simulasi. Jangan pakai data contoh untuk kegiatan resmi.
+Untuk menguji aplikasi tanpa akses data KAI, gunakan database Postgres lokal (Docker) atau project Supabase percobaan. Satu command menyiapkan empat role, relasi atasan-bawahan, dan formulir contoh. Data pegawai memakai awalan `LOCAL-`/`Contoh Lokal`; nomor formulir mengikuti revisi resmi `FR.SM/TI/018.004/10-2020`, tetapi isi formulir dan data lainnya tetap simulasi. Jangan pakai data contoh untuk kegiatan resmi.
 
 ## Setup Satu Kali
 
-Di MySQL Workbench jalankan:
+Buat database Postgres lokal (Docker) atau project Supabase percobaan:
 
-```sql
-CREATE DATABASE IF NOT EXISTS pernyataan_kai_local;
+```bash
+# Opsi A: Docker Postgres lokal
+docker run -d --name pernyataan-kai-local \
+  -e POSTGRES_DB=pernyataan_kai_local \
+  -e POSTGRES_PASSWORD=PASSWORD_ANDA \
+  -p 5432:5432 postgres:16
 ```
 
 Lalu di PowerShell:
 
 ```powershell
 Set-Location "D:\MAGANG KAI"
-$env:DATABASE_URL = "mysql://USER:PASSWORD@localhost:3306/pernyataan_kai_local"
+$env:DATABASE_URL = "postgresql://postgres:PASSWORD_ANDA@localhost:5432/pernyataan_kai_local"
 $env:NODE_ENV = "development"
 npm run db:generate
 npx prisma validate --schema prisma/schema.prisma
@@ -25,9 +29,15 @@ Remove-Item Env:LOCAL_APP_PASSWORD
 npm run dev
 ```
 
-Ganti `USER` dan `PASSWORD` dengan akun MySQL lokal Anda. Password aplikasi pilihan Anda minimal 12 karakter dan dipakai oleh semua akun lokal. Jangan kirim password atau `.env` ke chat.
+Atau, langsung tes dengan project Supabase percobaan (paling cepat untuk uji di perangkat lain):
 
-Command setup menolak berjalan kecuali `DATABASE_URL` menunjuk ke `pernyataan_kai_local` pada `localhost`. Karena URL diset hanya di sesi PowerShell ini, database `pernyataan_kai` yang telah Anda buat dan file `.env` tidak berubah.
+1. Buat project Supabase di [supabase.com](https://supabase.com).
+2. Di **Settings → Database** salin URI connection string, tambahkan `?schema=public&sslmode=require`.
+3. Set `$env:DATABASE_URL` ke nilai tersebut, kemudian jalankan langkah `npm run db:generate` s.d. `npm run dev` di atas.
+
+Password aplikasi pilihan Anda minimal 12 karakter dan dipakai oleh semua akun lokal. Jangan kirim password atau `.env` ke chat.
+
+Command setup menolak berjalan kecuali `DATABASE_URL` menunjuk ke database percobaan. Karena URL diset hanya di sesi PowerShell ini, file `.env` tidak berubah.
 
 Buka [http://localhost:3000/login](http://localhost:3000/login):
 

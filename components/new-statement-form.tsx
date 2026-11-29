@@ -37,7 +37,7 @@ export function NewStatementForm({
   const [namaLengkap, setNamaLengkap] = useState(employee?.namaLengkap ?? "");
   const [nipp, setNipp] = useState(employee?.nipp ?? "");
   const [jabatan, setJabatan] = useState(employee?.jabatan ?? "");
-  const [tempatKedudukan, setTempatKedudukan] = useState(
+  const [tempatKedudukan] = useState(
     employee?.tempatKedudukan ?? "",
   );
   const [error, setError] = useState("");
@@ -250,16 +250,16 @@ export function NewStatementForm({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-500">
-                      Tempat Kedudukan
+                      Lokasi
                     </label>
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={tempatKedudukan}
-                      onChange={(e) => setTempatKedudukan(e.target.value)}
-                      required
-                      minLength={2}
-                      maxLength={120}
+                      readOnly
                     />
+                    <p className="mt-1 text-xs text-slate-400">
+                      Diambil dari data wilayah kerja Anda
+                    </p>
                   </div>
                 </div>
                 <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700 border border-slate-100">
@@ -289,7 +289,7 @@ export function NewStatementForm({
                 </div>
                 <div className="flex items-center justify-between border-t border-slate-100 pt-6">
                   <p className="text-sm text-slate-600">
-                    {employee.tempatKedudukan}, {formattedToday}
+                    {tempatKedudukan}, {formattedToday}
                   </p>
                   <div className="text-center">
                     <p className="text-sm font-medium text-slate-900">Pekerja</p>

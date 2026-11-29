@@ -47,12 +47,16 @@ async function main() {
 
   const url = new URL(databaseUrl);
   const databaseName = decodeURIComponent(url.pathname.replace(/^\//, ""));
-  if (
-    !["localhost", "127.0.0.1", "::1"].includes(url.hostname) ||
-    databaseName !== "pernyataan_kai_local"
-  ) {
+  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+  const isSupabase = url.hostname.endsWith(".supabase.co") && url.port === "5432";
+  if (!isLocalHost && !isSupabase) {
     throw new Error(
-      "Setup hanya menerima database pernyataan_kai_local di localhost. Database lain tidak diubah.",
+      "Setup lokal hanya menerima Postgres di localhost atau project Supabase percobaan (host *.supabase.co port 5432).",
+    );
+  }
+  if (isLocalHost && databaseName !== "pernyataan_kai_local") {
+    throw new Error(
+      "Setup lokal hanya menerima database pernyataan_kai_local di localhost. Database lain tidak diubah.",
     );
   }
 

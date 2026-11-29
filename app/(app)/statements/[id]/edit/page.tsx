@@ -48,7 +48,6 @@ export default async function EditStatementPage({
         namaLengkap: statement.namaLengkap,
         nipp: statement.nipp,
         jabatan: statement.jabatan,
-        tempatKedudukan: statement.tempatKedudukan,
         businessArea: statement.businessArea,
         tandaTangan: statement.tandaTangan,
         formNomor: statement.formVersion.nomorDokumen,
