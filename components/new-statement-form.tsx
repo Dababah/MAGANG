@@ -269,8 +269,7 @@ export function NewStatementForm({
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={tempatKedudukan}
                       onChange={(e) => setTempatKedudukan(e.target.value)}
-                      required
-                      placeholder="Pilih wilayah kerja Anda">
+                      required>
                       <option value="" disabled>
                         Pilih DAOP / wilayah kerja Anda
                       </option>

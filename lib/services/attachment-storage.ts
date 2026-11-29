@@ -13,13 +13,12 @@ function getLocalStorageDirectory() {
     return configuredDirectory;
   }
   const cwd = process.cwd();
-  // turbopackIgnore: true
-  return resolve(cwd, configuredDirectory);
+  return resolve(/* turbopackIgnore: true */ cwd, configuredDirectory);
 }
 
 function getLocalStoragePath(key: string) {
   const directory = getLocalStorageDirectory();
-  const filePath = resolve(directory, key);
+  const filePath = resolve(/* turbopackIgnore: true */ directory, key);
   if (!filePath.startsWith(`${directory}${sep}`)) {
     throw new Error("Invalid private attachment key");
   }
