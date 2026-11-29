@@ -37,7 +37,7 @@ export function NewStatementForm({
   const [namaLengkap, setNamaLengkap] = useState(employee?.namaLengkap ?? "");
   const [nipp, setNipp] = useState(employee?.nipp ?? "");
   const [jabatan, setJabatan] = useState(employee?.jabatan ?? "");
-  const [tempatKedudukan] = useState(
+  const [tempatKedudukan, setTempatKedudukan] = useState(
     employee?.tempatKedudukan ?? "",
   );
   const [error, setError] = useState("");
@@ -210,6 +210,11 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       Nama Lengkap
                     </label>
+                    {namaLengkap.startsWith("Contoh Lokal") && (
+                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
+                        Contoh — ganti dengan nama Anda
+                      </span>
+                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={namaLengkap}
@@ -225,6 +230,11 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       NIPP
                     </label>
+                    {nipp.startsWith("LOCAL") && (
+                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
+                        Contoh — ganti dengan NIPP Anda
+                      </span>
+                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={nipp}
@@ -239,6 +249,11 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       Jabatan
                     </label>
+                    {jabatan.startsWith("Contoh Lokal") && (
+                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
+                        Contoh — ganti dengan jabatan Anda
+                      </span>
+                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={jabatan}
@@ -252,11 +267,39 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       Lokasi
                     </label>
-                    <input
+                    {tempatKedudukan.includes("Contoh Lokal") && (
+                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
+                        Contoh — pilih wilayah kerja Anda
+                      </span>
+                    )}
+                    <select
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={tempatKedudukan}
-                      readOnly
-                    />
+                      onChange={(e) => setTempatKedudukan(e.target.value)}
+                      required>
+                      <option value="" disabled>
+                        Pilih DAOP / wilayah kerja Anda
+                      </option>
+                      <option value="DAOP 1 Jakarta">DAOP 1 Jakarta</option>
+                      <option value="DAOP 3 Surabaya">DAOP 3 Surabaya</option>
+                      <option value="DAOP 4 Semarang">DAOP 4 Semarang</option>
+                      <option value="DAOP 5 Bandung">DAOP 5 Bandung</option>
+                      <option value="DAOP 6 Yogyakarta">
+                        DAOP 6 Yogyakarta
+                      </option>
+                      <option value="Divre I Jawa Barat">
+                        Divre I Jawa Barat
+                      </option>
+                      <option value="Divre II Jawa Tengah">
+                        Divre II Jawa Tengah
+                      </option>
+                      <option value="Divre III Jawa Timur">
+                        Divre III Jawa Timur
+                      </option>
+                      <option value="Contoh Lokal - Area Operasional">
+                        Contoh Lokal - Area Operasional
+                      </option>
+                    </select>
                     <p className="mt-1 text-xs text-slate-400">
                       Diambil dari data wilayah kerja Anda
                     </p>
