@@ -48,7 +48,10 @@ async function main() {
   const url = new URL(databaseUrl);
   const databaseName = decodeURIComponent(url.pathname.replace(/^\//, ""));
   const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  const isSupabase = url.hostname.endsWith(".supabase.co") && url.port === "5432";
+  const isSupabase =
+    (url.hostname.endsWith(".supabase.co") ||
+      url.hostname.endsWith(".pooler.supabase.com")) &&
+    (url.port === "5432" || url.port === "6543");
   if (!isLocalHost && !isSupabase) {
     throw new Error(
       "Setup lokal hanya menerima Postgres di localhost atau project Supabase percobaan (host *.supabase.co port 5432).",
