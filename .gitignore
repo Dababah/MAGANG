@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# build output (local scratch files)
+build-out*.txt
+
 # production
 /build
 /.private/

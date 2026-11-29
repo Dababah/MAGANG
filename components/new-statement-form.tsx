@@ -34,11 +34,21 @@ export function NewStatementForm({
 }) {
   const router = useRouter();
   const [alasan, setAlasan] = useState("");
-  const [namaLengkap, setNamaLengkap] = useState(employee?.namaLengkap ?? "");
-  const [nipp, setNipp] = useState(employee?.nipp ?? "");
-  const [jabatan, setJabatan] = useState(employee?.jabatan ?? "");
+  // Untuk akun demo lokal, data identitas diisi lewat placeholder, bukan value
+  // terisi, agar user tinggal mengetik (seperti field Alasan).
+  const isDemoEmployee =
+    employee?.namaLengkap?.startsWith("Contoh Lokal") ?? false;
+  const [namaLengkap, setNamaLengkap] = useState(
+    isDemoEmployee ? "" : (employee?.namaLengkap ?? ""),
+  );
+  const [nipp, setNipp] = useState(
+    isDemoEmployee ? "" : (employee?.nipp ?? ""),
+  );
+  const [jabatan, setJabatan] = useState(
+    isDemoEmployee ? "" : (employee?.jabatan ?? ""),
+  );
   const [tempatKedudukan, setTempatKedudukan] = useState(
-    employee?.tempatKedudukan ?? "",
+    isDemoEmployee ? "" : (employee?.tempatKedudukan ?? ""),
   );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -210,11 +220,6 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       Nama Lengkap
                     </label>
-                    {namaLengkap.startsWith("Contoh Lokal") && (
-                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
-                        Contoh — ganti dengan nama Anda
-                      </span>
-                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={namaLengkap}
@@ -223,6 +228,7 @@ export function NewStatementForm({
                       minLength={3}
                       maxLength={120}
                       pattern="[A-Za-zÀ-ÿ'.\s]+"
+                      placeholder="Nama lengkap Anda"
                       title="Nama hanya boleh berisi huruf (boleh ada spasi, titik, dan tanda hubung)"
                     />
                   </div>
@@ -230,11 +236,6 @@ export function NewStatementForm({
                     <label className="block text-xs font-medium text-slate-500">
                       NIPP
                     </label>
-                    {nipp.startsWith("LOCAL") && (
-                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
-                        Contoh — ganti dengan NIPP Anda
-                      </span>
-                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={nipp}
@@ -243,17 +244,13 @@ export function NewStatementForm({
                       pattern="\d{1,10}"
                       title="NIPP harus berupa 1-10 digit angka"
                       inputMode="numeric"
+                      placeholder="NIPP Anda"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-500">
                       Jabatan
                     </label>
-                    {jabatan.startsWith("Contoh Lokal") && (
-                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
-                        Contoh — ganti dengan jabatan Anda
-                      </span>
-                    )}
                     <input
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={jabatan}
@@ -261,22 +258,19 @@ export function NewStatementForm({
                       required
                       minLength={2}
                       maxLength={120}
+                      placeholder="Jabatan Anda"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-500">
                       Lokasi
                     </label>
-                    {tempatKedudukan.includes("Contoh Lokal") && (
-                      <span className="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200">
-                        Contoh — pilih wilayah kerja Anda
-                      </span>
-                    )}
                     <select
                       className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm focus:border-orange-500 focus:ring-orange-500"
                       value={tempatKedudukan}
                       onChange={(e) => setTempatKedudukan(e.target.value)}
-                      required>
+                      required
+                      placeholder="Pilih wilayah kerja Anda">
                       <option value="" disabled>
                         Pilih DAOP / wilayah kerja Anda
                       </option>
